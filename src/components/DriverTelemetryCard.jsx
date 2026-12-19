@@ -22,7 +22,7 @@ const f1 = v => (Math.round((v || 0) * 10) / 10).toFixed(1);
 const SLIDE_MS = 300;
 
 /** Keep the last driver mounted while the sheet slides away. */
-function useSlide(value) {
+export function useSlide(value) {
   const [held, setHeld] = useState(value);
   const [visible, setVisible] = useState(false);
   useEffect(() => {

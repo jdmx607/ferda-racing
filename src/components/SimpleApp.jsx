@@ -9,6 +9,8 @@ import { useCheatSheet } from "../hooks/useCheatSheet";
 import { currentTrack, buildRows, TIERS } from "../engine/cheatSheet";
 import { nameKey } from "../driverKey";
 import { CheatSheetTab } from "./CheatSheetTab";
+import { useAp3x } from "../hooks/useAp3x";
+import { plainSentence, shownPct } from "../engine/ap3xDraft";
 
 const ME_BLUE = "#3B82F6";
 const f1 = n => (n == null ? "—" : (Math.round(n * 10) / 10).toFixed(1));
@@ -30,6 +32,39 @@ function BigModal({ title, children, actions, onClose }) {
 function DriverName({ driver }) {
   const { num, name } = splitName(driver);
   return <span className="sp-dn"><b className="num">#{num}</b> {name}</span>;
+}
+
+/**
+ * AP3X in plain words: one suggestion, one big button. No numbers to decode.
+ * Computes only while the draft is live for this manager.
+ */
+function Ap3xSimple({ user, data, week, myTurn, onPick }) {
+  const { board: b, weather } = useAp3x({ data, week, pid: user.id, enabled: true });
+  const r = b?.rec;
+  if (!r || !(b.state === "myTurn" || b.state === "waiting")) return null;
+  const odds = shownPct(r.survive);
+  return (
+    <section className="sp-card sp-ap3x" aria-label="AP3X suggestion">
+      <h2>AP3X says</h2>
+      {myTurn ? (
+        <>
+          <div className="big">Pick <span className="num">#{r.num}</span> {r.name}</div>
+          <p>{plainSentence(r, b.track)}</p>
+          <button className="sp-btn big" onClick={() => onPick(r.driver)}>PICK #{r.num} {r.name.toUpperCase()}</button>
+        </>
+      ) : (
+        <>
+          <div className="big">When it's your turn, try <span className="num">#{r.num}</span> {r.name}</div>
+          <p>{plainSentence(r, b.track)}</p>
+          <p>{odds >= 70 ? `He will probably still be here — about ${odds} out of 100.`
+            : odds >= 40 ? `He might be gone by then — about ${odds} out of 100 he's still here.`
+            : `He will probably be picked before you — only ${odds} out of 100 he's still here. I'll update this as picks come in.`}</p>
+        </>
+      )}
+      {weather?.rainRisk && <p className="warn">Heads up: it might rain on race day.</p>}
+      <div className="sp-ap3x-foot">AP3X is just a helper. You always make the final pick.</div>
+    </section>
+  );
 }
 
 // ── MAKE PICKS ───────────────────────────────────────────────────────────────
@@ -97,6 +132,10 @@ function MakePicks({ user, data, week, onDraftPick, onCheat }) {
         </ol>
       </section>
 
+      {(myTurn || status.state === "waiting") && (
+        <Ap3xSimple user={user} data={data} week={week} myTurn={myTurn} onPick={setConfirm} />
+      )}
+
       {/* available drivers */}
       {(myTurn || status.state === "waiting") && (
         <section className="sp-card">
@@ -115,8 +154,10 @@ function MakePicks({ user, data, week, onDraftPick, onCheat }) {
               return (
                 <div key={d} className="sp-row">
                   <span className="n num">#{num}</span>
-                  <span className="nm">{name}</span>
-                  {tierByKey[nameKey(d)] && <span className="sp-tier" style={{ "--tc": TIERS[tierByKey[nameKey(d)]].color }}>{TIERS[tierByKey[nameKey(d)]].plain}</span>}
+                  <span className="nm">
+                    {name}
+                    {tierByKey[nameKey(d)] && <span className="sp-tier" style={{ "--tc": TIERS[tierByKey[nameKey(d)]].color }}>{TIERS[tierByKey[nameKey(d)]].plain}</span>}
+                  </span>
                   {myTurn && <button className="sp-pick" onClick={() => setConfirm(d)}>PICK</button>}
                 </div>
               );
