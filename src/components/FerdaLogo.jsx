@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DRIVERS, DRIVER_INFO, MAKE_COLORS } from "../constants";
+import heroLogo from "../assets/ferda-logo.png";
 
 export const KYLE_QUOTES = [
   "I hate second place. There's nothing good about it.",
@@ -22,6 +23,11 @@ export const KYLE_QUOTES = [
 const BACKDROP_DRIVERS = DRIVERS.filter(
   d => !d.includes("/") && !d.includes("Various") && d !== "#8 Kyle Busch"
 );
+
+/** Full brand lockup (F mark + FERDA / RACING LEAGUE) for the login and loading screens. */
+export function FerdaHeroLogo() {
+  return <img className="ferda-hero" src={heroLogo} alt="FERDA Racing League" draggable={false} />;
+}
 
 export function FerdaLogo({ size = "large" }) {
   const lg = size === "large";

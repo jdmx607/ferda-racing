@@ -23,7 +23,7 @@ import { notifyDraftTurn, notifyRaceScored, notifyPlayer } from "./hooks/useNoti
 
 // ── Eagerly-loaded shell + high-traffic tabs ───────────────────────────────────
 // These are in the main bundle — they render on first load or first tap.
-import { FerdaLogo } from "./components/FerdaLogo";
+import { FerdaHeroLogo } from "./components/FerdaLogo";
 import { LoginScreen, WinnerModal, RichRoastModal, getLastWeekResults } from "./components/LoginScreen";
 import { Nav, FlagBanner } from "./components/Nav";
 import { ScoreTicker } from "./components/ScoreTicker";
@@ -361,7 +361,7 @@ export default function App() {
 
   if(loading)return(
     <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:C.bg,gap:12}}>
-      <FerdaLogo size="large"/>
+      <FerdaHeroLogo/>
       <div style={{color:C.dim,fontSize:13}}>Connecting to database…</div>
     </div>
   );

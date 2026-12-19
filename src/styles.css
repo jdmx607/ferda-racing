@@ -302,7 +302,8 @@ button, input, select, textarea { font-family: inherit; }
     var(--bg);
 }
 .login-top { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: clamp(20px, 8dvh, 88px); }
-.login-sub { margin-top: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.42em; text-transform: uppercase; color: var(--text-2); padding-left: 0.42em; }
+.ferda-hero { display: block; width: min(300px, 72vw); height: auto; user-select: none; -webkit-user-drag: none; }
+:root[data-theme="light"] .ferda-hero { background: #14171d; border-radius: 22px; padding: 8px 10px; }   /* silver lettering needs a dark plaque on the light theme */
 .login-pill {
   margin-top: 18px; display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 14px; border-radius: 999px;

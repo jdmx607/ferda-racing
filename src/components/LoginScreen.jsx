@@ -4,7 +4,7 @@ import { PLAYERS, SCHEDULE, ACTIVE_SEASON } from "../constants";
 import { getCurrentWeek } from "../engine/events";
 import { formatRaceShort } from "../engine/racetime";
 import { useRaceTimes } from "../hooks/useNascarFeeds";
-import { FerdaLogo } from "./FerdaLogo";
+import { FerdaHeroLogo } from "./FerdaLogo";
 
 export function getLastWeekResults(data) {
   const weeks=Object.keys(data.results||{}).map(k=>parseInt(k.replace("w",""))).sort((a,b)=>b-a);
@@ -100,8 +100,7 @@ export function LoginScreen({ onLogin, data, timing }) {
     <div className="login">
       {/* ── Top zone: branding + race status ─────────────────────────────── */}
       <header className="login-top">
-        <FerdaLogo size="large" />
-        <div className="login-sub">Racing League</div>
+        <FerdaHeroLogo />
         {status && (
           <div className="login-pill num">
             {status.live && <span className="live-dot" />}
