@@ -111,15 +111,16 @@ export const POOL_MODES = ["bonus", "track", "top10"];
  *   mode          null | "bonus" (rookies float up) | "track" (best track rating first)
  *                 | "top10" (only drivers starting P1–P10, in grid order)
  *   grid          { [nameKey]: startPos } or null when qualifying hasn't set one
- * Memorial drivers always sit last (locked). Free agents are split off by `pool`.
+ * Memorial drivers always sit last (locked). Free agents / part-timers ("flex") are split off by `pool`.
  */
 export function buildPool({
   drivers, owners = {}, search = "", availableOnly = true, mode = null, pool = "drivers",
   scouting = {}, grid = null, isRookie = () => false, isFreeAgent = () => false, isMemorial = () => false,
+  isFlex = isFreeAgent,           // which drivers belong to the "Free Agents / Part Timers" pool
 }) {
   const q = search.trim().toLowerCase();
   let rows = drivers
-    .filter(d => (pool === "free") === isFreeAgent(d))
+    .filter(d => (pool === "free") === isFlex(d))
     .filter(d => !q || d.toLowerCase().includes(q))
     .map(d => {
       const k = nameKey(d);

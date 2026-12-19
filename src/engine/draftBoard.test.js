@@ -105,6 +105,11 @@ describe("driver pool", () => {
     expect(names(buildPool(base))).toEqual(["#5 Kyle Larson", "#88 Connor Zilisch", "#11 Denny Hamlin", "#8 Kyle Busch"]);
     expect(names(buildPool({ ...base, pool: "free" }))).toEqual(["#6 Brad Keselowski"]);
   });
+  test("isFlex overrides isFreeAgent: part-timers join the Free Agents / Part Timers pool", () => {
+    const flex = { ...base, isFlex: d => d === "#6 Brad Keselowski" || d === "#11 Denny Hamlin" };
+    expect(names(buildPool({ ...flex, pool: "free" })).sort()).toEqual(["#11 Denny Hamlin", "#6 Brad Keselowski"]);
+    expect(names(buildPool(flex))).toEqual(["#5 Kyle Larson", "#88 Connor Zilisch", "#8 Kyle Busch"]);
+  });
   test("Available off: owned shown, dimmed to the bottom (before memorial) with their owner", () => {
     const rows = buildPool({ ...base, availableOnly: false });
     expect(names(rows)).toEqual(["#5 Kyle Larson", "#88 Connor Zilisch", "#11 Denny Hamlin", "#12 Ryan Blaney", "#8 Kyle Busch"]);

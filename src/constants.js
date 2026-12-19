@@ -117,12 +117,13 @@ export const ALL_STAR_PAYOUT = [125, 50, 10, 0];
 // 2027 draftable pool, from the 2027 Cup team lineup graphic (grouped by team).
 // Car numbers/teams are from the graphic; names are each number's 2026 driver
 // except the 2027 changes in DRIVER_INFO_2027 (Preece #6, Hill #33, Berry #42,
-// Herbst #84, Heim #67, Love #21; Nemechek and Jimmie Johnson are out). Drivers that
+// Herbst #84, Heim #67, Love #21, Bowman #55; Nemechek is out; Jimmie Johnson is back
+// with Legacy for a one-off #48 at Daytona). Drivers that
 // only raced in 2026 stay in DRIVER_INFO (below) so past results, stats and
 // history keep their team/make info; they're just no longer draftable.
 export const DRIVERS = [
   // Hendrick
-  "#5 Kyle Larson","#9 Chase Elliott","#24 William Byron","#48 Alex Bowman",
+  "#5 Kyle Larson","#9 Chase Elliott","#24 William Byron","#55 Alex Bowman","#48 Jimmie Johnson",
   // Spire
   "#7 Daniel Suarez","#71 Michael McDowell","#77 Carson Hocevar",
   // Trackhouse
@@ -137,14 +138,12 @@ export const DRIVERS = [
   "#42 Josh Berry","#43 Erik Jones","#84 Riley Herbst",
   // Penske + Wood Brothers
   "#2 Austin Cindric","#12 Ryan Blaney","#22 Joey Logano","#21 Jesse Love",
-  // Front Row
-  "#4 Noah Gragson","#34 Todd Gilliland","#38 Zane Smith",
-  // RFK
-  "#6 Ryan Preece","#17 Chris Buescher",
+  // Front Row (Keselowski: part-time, car number + schedule TBD — "#6" is a placeholder key, his 2026 number)
+  "#4 Noah Gragson","#34 Todd Gilliland","#38 Zane Smith","#6 Brad Keselowski",
+  // Roush Fenway (formerly RFK) — the new #99 is a full-time number with rotating drivers
+  "#6 Ryan Preece","#17 Chris Buescher","#99 Broc Feeney",
   // Kaulig (Dodge)
   "#10 Ty Dillon","#16 AJ Allmendinger",
-  // Free agent (no ride yet — shown under the Free Agents tab)
-  "#6 Brad Keselowski",
   // In memoriam (not draftable)
   "#8 Kyle Busch",
 ];
@@ -207,7 +206,15 @@ const DRIVER_INFO_2026 = {
 //    2026 numbers — verify them.
 // `change` = the off-season move, shown by the Drivers tab's "2027 Silly Season" filter.
 const DRIVER_INFO_2027 = {
-  "#6 Ryan Preece":        { team:"RFK Racing",               make:"Ford",   change:"Renumbered: #60 → #6" },
+  "#6 Ryan Preece":        { team:"Roush Fenway Racing",      make:"Ford",   change:"Renumbered: #60 → #6" },
+  // RFK Racing rebrands as Roush Fenway Racing for 2027 (no `change`: a rename, not a driver move).
+  "#17 Chris Buescher":    { team:"Roush Fenway Racing",      make:"Ford"  },
+  // New full-time #99 with a rotating cast of drivers — Feeney is the only one announced so far,
+  // so each driver is `partTime` (kept out of autopick). Add more "#99 Name" entries as they're named.
+  "#99 Broc Feeney":       { team:"Roush Fenway Racing",      make:"Ford",   partTime:true, change:"New #99 car (rotating drivers) — Feeney is the only one named so far" },
+  // Bowman moves to the #55 for Daytona (possibly the season — TBD) so Jimmie Johnson can run the #48 for his last Daytona (with Legacy, not Hendrick).
+  "#55 Alex Bowman":       { team:"Hendrick Motorsports",     make:"Chevy",  change:"Drives the #55 at Daytona (maybe the full season — TBD)" },
+  "#48 Jimmie Johnson":    { team:"Legacy Motor Club",        make:"Toyota", partTime:true, change:"One-off in the #48 for Legacy — his final Daytona start" },
   "#33 Austin Hill":       { team:"Richard Childress Racing", make:"Chevy",  change:"Full-time in the #33 (was shared)" },
   "#42 Josh Berry":        { team:"Legacy Motor Club",        make:"Toyota", change:"Moves from Wood Brothers #21" },
   "#84 Riley Herbst":      { team:"Legacy Motor Club",        make:"Toyota", change:"Moves from 23XI #35" },
@@ -217,12 +224,14 @@ const DRIVER_INFO_2027 = {
   "#21 Jesse Love":        { team:"Wood Brothers Racing",     make:"Ford",   change:"Replaces Berry at Wood Brothers" },
   "#10 Ty Dillon":         { team:"Kaulig Racing",  make:"Dodge", change:"Kaulig switches to Dodge" },
   "#16 AJ Allmendinger":   { team:"Kaulig Racing",  make:"Dodge", change:"Kaulig switches to Dodge" },
-  // No ride for 2027 yet — `freeAgent` keeps him out of autopick.
-  "#6 Brad Keselowski":    { team:"Free Agent",     freeAgent:true, change:"Free agent — no 2027 ride yet" },
+  // Not full-time in Cup, but expected to run a part-time Front Row schedule (car number and tracks TBD).
+  // Part-time keeps him out of autopick. Key stays "#6 Brad Keselowski" so his 2026 history lines up;
+  // swap it once his 2027 number is known.
+  "#6 Brad Keselowski":    { team:"Front Row Motorsports", make:"Ford", partTime:true, change:"Part-time at Front Row — car number and tracks TBD" },
 };
 
 /** Drivers with a 2027 off-season move (team / number / make change). */
-export const SILLY_SEASON_2027 = Object.keys(DRIVER_INFO_2027);
+export const SILLY_SEASON_2027 = Object.keys(DRIVER_INFO_2027).filter(d => DRIVER_INFO_2027[d].change);
 
 export const DRIVER_INFO = { ...DRIVER_INFO_2026, ...DRIVER_INFO_2027 };
 
@@ -242,3 +251,5 @@ export function isRookieIn(driver, season) { return (ROOKIES_BY_SEASON[season] |
 export function isMemorial(driver) { return !!MEMORIAL_DRIVERS[driver]; }
 export function isPartTime(driver) { return !!DRIVER_INFO[driver]?.partTime; }
 export function isFreeAgent(driver) { return !!DRIVER_INFO[driver]?.freeAgent; }
+/** Draft Room's "Free Agents / Part Timers" section: no full-time ride, or a part-time schedule. */
+export function isFreeOrPartTime(driver) { return isFreeAgent(driver) || isPartTime(driver); }

@@ -46,7 +46,7 @@ describe("my picks + available drivers", () => {
     const list = availableDrivers(withDraft(4), 35);
     expect(list).not.toContain("#5 Kyle Larson");
     expect(list).not.toContain("#8 Kyle Busch");               // memorial
-    expect(list).not.toContain("#6 Brad Keselowski");          // free agent, no ride
+    expect(list).toContain("#6 Brad Keselowski");              // part-time at Front Row now, so draftable
     expect(list[0]).toBe("#1 Ross Chastain");                  // by car number
     expect(availableDrivers(withDraft(0), 35, { search: "24" })).toEqual(["#24 William Byron"]);
     expect(availableDrivers(withDraft(0), 35, { search: "#24" })).toEqual(["#24 William Byron"]);

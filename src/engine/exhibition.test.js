@@ -14,7 +14,9 @@ import { getCurrentWeek, getNextEventWeek, getPrevPointsWeek, storeFor, ensureSt
 import { getDraftOrder } from "./draft.js";
 import { recalcMeta, allStarPayouts } from "./meta.js";
 import { getMulliganAllowance } from "./mulligans.js";
-import { DRIVERS, DRIVER_INFO, isFreeAgent } from "../constants.js";
+import { DRIVERS, DRIVER_INFO, SILLY_SEASON_2027, isFreeAgent, isFreeOrPartTime } from "../constants.js";
+import { PAINT_BY_CAR } from "../driverPaint.js";
+import { nameKey } from "../driverKey.js";
 
 // ── helpers ─────────────────────────────────────────────────────────────────
 const scored = (totals, extra = {}) =>
@@ -226,17 +228,49 @@ describe("mulligans", () => {
 });
 
 describe("2027 driver pool", () => {
-  test("#6 Ryan Preece (RFK) and #33 Austin Hill (RCR) are in, full-time", () => {
+  test("#6 Ryan Preece (Roush Fenway) and #33 Austin Hill (RCR) are in, full-time", () => {
     expect(DRIVERS).toContain("#6 Ryan Preece");
     expect(DRIVERS).toContain("#33 Austin Hill");
-    expect(DRIVER_INFO["#6 Ryan Preece"]).toMatchObject({ team: "RFK Racing", make: "Ford" });
+    expect(DRIVER_INFO["#6 Ryan Preece"]).toMatchObject({ team: "Roush Fenway Racing", make: "Ford" });
     expect(DRIVER_INFO["#33 Austin Hill"]).toMatchObject({ team: "Richard Childress Racing", make: "Chevy" });
     expect(DRIVER_INFO["#33 Austin Hill"].partTime).toBeFalsy();
   });
-  test("every driver has team info; Brad Keselowski is the free agent", () => {
+  test("every driver has team info; nobody is a free agent any more", () => {
     DRIVERS.forEach(d => expect(DRIVER_INFO[d]?.team, d).toBeTruthy());
-    expect(DRIVERS.filter(isFreeAgent)).toEqual(["#6 Brad Keselowski"]);
+    expect(DRIVERS.filter(isFreeAgent)).toEqual([]);
     expect(new Set(DRIVERS).size).toBe(DRIVERS.length);
+  });
+  test("Brad Keselowski is part-time at Front Row (number TBD)", () => {
+    expect(DRIVERS).toContain("#6 Brad Keselowski");
+    expect(DRIVER_INFO["#6 Brad Keselowski"]).toMatchObject({ team: "Front Row Motorsports", make: "Ford", partTime: true });
+    expect(isFreeAgent("#6 Brad Keselowski")).toBe(false);
+  });
+  test("Draft Room “Free Agents / Part Timers” = free agents + part-timers; everyone else is full-time", () => {
+    expect(DRIVERS.filter(isFreeOrPartTime).sort()).toEqual(["#48 Jimmie Johnson", "#6 Brad Keselowski", "#99 Broc Feeney"]);
+    expect(isFreeOrPartTime("#55 Alex Bowman")).toBe(false);
+  });
+  test("RFK is now Roush Fenway, with the new #99 (Broc Feeney, rotating drivers)", () => {
+    expect(DRIVER_INFO["#17 Chris Buescher"].team).toBe("Roush Fenway Racing");
+    expect(DRIVERS).toContain("#99 Broc Feeney");
+    expect(DRIVER_INFO["#99 Broc Feeney"]).toMatchObject({ team: "Roush Fenway Racing", make: "Ford", partTime: true });
+    expect(DRIVERS.filter(d => DRIVER_INFO[d].team === "RFK Racing")).toEqual([]);
+  });
+  test("Bowman drives the #55; Jimmie Johnson is a one-off #48 at Daytona", () => {
+    expect(DRIVERS).toContain("#55 Alex Bowman");
+    expect(DRIVERS).not.toContain("#48 Alex Bowman");
+    expect(DRIVER_INFO["#55 Alex Bowman"]).toMatchObject({ team: "Hendrick Motorsports", make: "Chevy" });
+    expect(DRIVER_INFO["#55 Alex Bowman"].partTime).toBeFalsy();
+    expect(DRIVERS).toContain("#48 Jimmie Johnson");
+    expect(DRIVER_INFO["#48 Jimmie Johnson"]).toMatchObject({ team: "Legacy Motor Club", make: "Toyota", partTime: true });   // Legacy, not Hendrick
+    // same person as his 2026 Legacy entry, so history lines up
+    expect(nameKey("#48 Jimmie Johnson")).toBe(nameKey("#84 Jimmie Johnson"));
+    expect(nameKey("#55 Alex Bowman")).toBe(nameKey("#48 Alex Bowman"));
+  });
+  test("Hendrick car numbers are neon yellow; the team rename isn't a silly-season move", () => {
+    ["5", "9", "24", "55"].forEach(n => expect(PAINT_BY_CAR[n], n).toBe("#CCFF00"));
+    expect(PAINT_BY_CAR["48"]).not.toBe("#CCFF00");               // #48 is Legacy's one-off now, not a Hendrick car
+    expect(SILLY_SEASON_2027).not.toContain("#17 Chris Buescher");
+    expect(SILLY_SEASON_2027).toEqual(expect.arrayContaining(["#99 Broc Feeney", "#55 Alex Bowman", "#6 Brad Keselowski"]));
   });
 });
 

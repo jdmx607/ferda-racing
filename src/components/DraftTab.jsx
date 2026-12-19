@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { C, PClr, TTC, TTL, DRAFT_CLR, r, shadow } from "../theme";
-import { PLAYERS, PNAME, SCHEDULE, DRIVERS, DRIVER_INFO, ACTIVE_PICKS, TRACK_MULTS, DRAFT_TIMER_MS, isMemorial, isFreeAgent, isRookie } from "../constants";
+import { PLAYERS, PNAME, SCHEDULE, DRIVERS, DRIVER_INFO, ACTIVE_PICKS, TRACK_MULTS, DRAFT_TIMER_MS, isMemorial, isFreeOrPartTime, isRookie } from "../constants";
 import { getDraftOrder, buildSnakeOrder } from "../engine/draft";
 import { storeFor } from "../engine/events";
 import { weekName, weekLabel } from "../exhibitions";
@@ -267,11 +267,11 @@ export function DraftTab({ player, data, onDraftPick, onUndoDraft, onToggleToRea
   const isCommish = player.id === "justin";
   const rows = useMemo(() => buildPool({
     drivers: DRIVERS, owners, search, availableOnly, mode, pool, scouting, grid,
-    isRookie, isFreeAgent, isMemorial,
+    isRookie, isFlex: isFreeOrPartTime, isMemorial,
   }), [owners, search, availableOnly, mode, pool, scouting, grid]);
-  // tab counts: drivers still on the board (matching the search), split by free agency
-  const poolCount = free => DRIVERS.filter(d =>
-    !takenDrivers.has(d) && d.toLowerCase().includes(search.trim().toLowerCase()) && isFreeAgent(d) === free
+  // tab counts: drivers still on the board (matching the search), split into full-time vs free agents / part-timers
+  const poolCount = flex => DRIVERS.filter(d =>
+    !takenDrivers.has(d) && d.toLowerCase().includes(search.trim().toLowerCase()) && isFreeOrPartTime(d) === flex
   ).length;
 
   // ── My Queue (device-local watchlist; drafted drivers fall off automatically) ──
@@ -459,7 +459,7 @@ export function DraftTab({ player, data, onDraftPick, onUndoDraft, onToggleToRea
           <div className="dr-sec">
             <span className="label">{isMyTurn ? "Select a Driver" : "Scouting Pool"}</span>
             <div className="seg dr-poolseg" role="group" aria-label="Pool">
-              {[{ id:"drivers", label:"Drivers", n:poolCount(false) }, { id:"free", label:"Free Agents", n:poolCount(true) }].map(t => (
+              {[{ id:"drivers", label:"Drivers", n:poolCount(false) }, { id:"free", label:"Free Agents / Part Timers", n:poolCount(true) }].filter(t => t.id === "drivers" || t.n > 0 || pool === t.id).map(t => (
                 <button key={t.id} aria-pressed={pool === t.id} onClick={() => setPool(t.id)}>
                   {t.label} <span className="num">{t.n}</span>
                 </button>
