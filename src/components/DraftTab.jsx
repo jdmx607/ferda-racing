@@ -11,6 +11,7 @@ import { useScouting } from "../hooks/useScouting";
 import { ARCHETYPE } from "../engine/scouting";
 import { ScoutTags } from "./DriverTelemetry";
 import { DriverTelemetryCard } from "./DriverTelemetryCard";
+import { Ap3xDrawer } from "./Ap3xDrawer";
 import { useDriverCard, tapProps } from "../hooks/useDriverCard";
 import { paintFor } from "../driverPaint";
 import { haptic } from "../utils/haptics";
@@ -233,6 +234,7 @@ export function DraftTab({ player, data, onDraftPick, onUndoDraft, onToggleToRea
   const [mode,    setMode   ] = useState(null);
   const [boardCollapsed, setBoardCollapsed] = useState(() => readPref(PREF_BOARD));
   const [queueOpen, setQueueOpen] = useState(false);
+  const [ap3xOpen, setAp3xOpen] = useState(false);
   const [now,     setNow    ] = useState(() => Date.now());
 
   const weekInfo      = SCHEDULE.find(s => s.w === currentWeek);
@@ -423,6 +425,15 @@ export function DraftTab({ player, data, onDraftPick, onUndoDraft, onToggleToRea
         </div>
       )}
 
+      {/* ── AP3X draft intel ────────────────────────────────────────────────── */}
+      {showPool && (
+        <button className="dr-ap3x" onClick={() => setAp3xOpen(true)} aria-haspopup="dialog">
+          <span className="logo" aria-hidden="true">AP3X</span>
+          <span className="tx"><b>Draft Intel</b><i>Best pick · odds he lasts · weather</i></span>
+          <span className="go" aria-hidden="true">›</span>
+        </button>
+      )}
+
       {/* ── Telemetry draft board ───────────────────────────────────────────── */}
       <section className="dr-board-wrap" aria-label="Draft board">
         <div className="dr-sec">
@@ -552,6 +563,16 @@ export function DraftTab({ player, data, onDraftPick, onUndoDraft, onToggleToRea
         rear={card.name && isCommish && onToggleToRear ? {
           can: true, on: sc.rear.has(card.name), onToggle: () => onToggleToRear(currentWeek, card.name),
         } : undefined}
+      />
+
+      {/* ── AP3X drawer (computes only while open) ────────────────────────── */}
+      <Ap3xDrawer
+        open={ap3xOpen && showPool} onClose={() => setAp3xOpen(false)}
+        data={data} week={currentWeek} player={player}
+        draft={{
+          myTurn: isMyTurn && !draftComplete,
+          onDraft: handlePick, onQueue: q.toggle, isQueued: d => liveQueue.includes(d),
+        }}
       />
 
       {/* ── My Queue — pinned above the bottom nav ─────────────────────────── */}
