@@ -113,3 +113,82 @@ export const rankColor = {
   3: { fg:"#949BA8", bg:"rgba(148,155,168,0.08)", label:"3RD" },
   4: { fg:"#6B7280", bg:"rgba(107,114,128,0.08)", label:""    },
 };
+
+// ─── THEME MODES: "neon" (default) and "classic" (the original flat look) ─────
+// Two layers switch together:
+//   1. the `data-theme` attribute on <html> → CSS variables / rules in styles.css
+//   2. the plain-hex constants above (C, PClr, STRIPES), which components read at render time
+// The choice is per DEVICE (localStorage) — nothing is saved to the league database.
+// Switching reloads the page (so module-level styles pick it up) and `resumeSession()`
+// puts you straight back where you were.
+export const THEME_KEY = "ferda-theme";
+export const THEME_MODES = ["neon", "classic"];
+const RESUME_KEY = "ferda-resume";
+
+// Brand stripes in the small FERDA wordmark.
+export const STRIPES = ["#FFCF00", "#EF2B2D", "#FF7A1A", "#0077C8"];
+
+const CLASSIC = {
+  C: { ...C },
+  pclrBg: Object.fromEntries(Object.keys(PClr).map(k => [k, PClr[k].bg])),
+  stripes: [...STRIPES],
+  chrome: "#0F1115",
+};
+
+// Neon palette: #711c91 purple · #ea00d9 magenta · #0abdc6 cyan · #133e7c navy · #000000 black.
+// Purple/navy are too dark to read as text on black, so they only appear as fills, glows and borders.
+// Flag / up-down / DNF colours (green, red, amber) and each player's signature colour are unchanged.
+const NEON = {
+  C: {
+    bg: "#000000", bgDeep: "#000000", card: "#070a18", cardAlt: "#050713", input: "#050713",
+    border: "#0f2a4a", borderBright: "#176088",
+    text: "#F2F4FF", textDim: "#C3CCF0", dim: "#9AA9D6", muted: "#5E6B98",
+    accent: "#0abdc6", accentDim: "#08939b",
+    gold: "#ea00d9", goldDim: "#b300a5",
+    blue: "#0abdc6", blueDim: "#1a6fb5",
+    purple: "#b86ae0",
+  },
+  pclrBg: "#070a18",
+  stripes: ["#0abdc6", "#ea00d9", "#711c91", "#133e7c"],
+  chrome: "#000000",
+};
+
+export function getThemeMode() {
+  try { return localStorage.getItem(THEME_KEY) === "classic" ? "classic" : "neon"; } catch { return "neon"; }
+}
+
+/** Apply a mode to the colour constants + <html>. Safe to call repeatedly. */
+export function applyThemeMode(mode = getThemeMode()) {
+  const neon = mode !== "classic";
+  Object.assign(C, neon ? NEON.C : CLASSIC.C);
+  for (const k of Object.keys(PClr)) PClr[k].bg = neon ? NEON.pclrBg : CLASSIC.pclrBg[k];
+  STRIPES.splice(0, STRIPES.length, ...(neon ? NEON.stripes : CLASSIC.stripes));
+  if (typeof document !== "undefined") {
+    document.documentElement.setAttribute("data-theme", neon ? "neon" : "classic");
+    document.querySelectorAll('meta[name="theme-color"], meta[name="msapplication-navbutton-color"]')
+      .forEach(m => m.setAttribute("content", neon ? NEON.chrome : CLASSIC.chrome));
+  }
+  return neon ? "neon" : "classic";
+}
+
+/** Persist a mode and reload so every screen restyles; `player`/`tab` bring you back to the same place. */
+export function switchThemeMode(mode, { player = null, tab = null } = {}) {
+  try {
+    localStorage.setItem(THEME_KEY, mode === "classic" ? "classic" : "neon");
+    if (player) sessionStorage.setItem(RESUME_KEY, JSON.stringify({ player, tab }));
+  } catch { /* private mode: still reload with the in-memory choice lost */ }
+  if (typeof location !== "undefined") location.reload();
+}
+
+/** One-shot: who was logged in (and on which tab) when the theme switch reloaded the page. */
+export function resumeSession() {
+  try {
+    const raw = sessionStorage.getItem(RESUME_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(RESUME_KEY);
+    const s = JSON.parse(raw);
+    return s && s.player ? s : null;
+  } catch { return null; }
+}
+
+applyThemeMode();

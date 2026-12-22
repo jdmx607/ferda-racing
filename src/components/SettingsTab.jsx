@@ -6,6 +6,7 @@ import { usePushNotifications } from "../hooks/usePushNotifications";
 import { sendSms, sendPush } from "../hooks/useNotifications";
 import { AlertSettings } from "./AlertSettings";
 import { isSimplified } from "../engine/simple";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 export function SettingsTab({ player, data, onSaveSettings }) {
   const settings      = data.playerSettings?.[player.id] || {};
@@ -81,6 +82,19 @@ export function SettingsTab({ player, data, onSaveSettings }) {
       <h2 style={{ color:C.text, fontFamily:"var(--font-sans)", fontSize:26, letterSpacing:1, margin:"0 0 20px" }}>
         Settings
       </h2>
+
+      {/* ── App look: Neon (default) or the original flat Classic. Per device; nothing is saved to the league data. ── */}
+      <div style={sectionStyle}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12 }}>
+          <span>
+            <span style={{ ...labelStyle, marginBottom:4 }}>App Look</span>
+            <span style={{ display:"block", color:C.dim, fontSize:12, lineHeight:1.5 }}>
+              Neon is the default. Classic is the original flat dark look. This only changes this device.
+            </span>
+          </span>
+          <ThemeSwitch player={player} tab="settings" />
+        </div>
+      </div>
 
       {/* ── Simplified Easy-Read Mode (saved to your profile, follows you across devices) ── */}
       <div style={{ ...sectionStyle, borderColor: isSimplified(player.id, data.playerSettings) ? `${C.blue}66` : C.border }}>

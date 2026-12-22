@@ -4,7 +4,7 @@ import { PLAYERS, SCHEDULE, ACTIVE_SEASON } from "../constants";
 import { getCurrentWeek } from "../engine/events";
 import { formatRaceShort } from "../engine/racetime";
 import { useRaceTimes } from "../hooks/useNascarFeeds";
-import { FerdaHeroLogo } from "./FerdaLogo";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 export function getLastWeekResults(data) {
   const weeks=Object.keys(data.results||{}).map(k=>parseInt(k.replace("w",""))).sort((a,b)=>b-a);
@@ -100,7 +100,7 @@ export function LoginScreen({ onLogin, data, timing }) {
     <div className="login">
       {/* ── Top zone: branding + race status ─────────────────────────────── */}
       <header className="login-top">
-        <FerdaHeroLogo />
+        <h1 className="sr-only">FERDA Racing League</h1>
         {status && (
           <div className="login-pill num">
             {status.live && <span className="live-dot" />}
@@ -153,6 +153,7 @@ export function LoginScreen({ onLogin, data, timing }) {
 
       {/* ── Bottom zone: tribute ─────────────────────────────────────────── */}
       <footer className="login-foot">
+        <ThemeSwitch compact />
         <div className="login-quote">Do It For Dale, Be Like Biff, Race Like Rowdy</div>
         <div className="login-attrib num">3:16:8</div>
       </footer>

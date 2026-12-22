@@ -31,7 +31,7 @@ import { RightRail } from "./components/RightRail";
 import { WelcomeTab } from "./components/WelcomeTab";
 import { DraftTab } from "./components/DraftTab";
 import { LiveTab } from "./components/LiveTab";
-import { C } from "./theme";
+import { C, resumeSession } from "./theme";
 
 // ── Lazily-loaded tabs — split into three chunks ───────────────────────────────
 // "race" chunk: screens visited every race weekend
@@ -79,8 +79,11 @@ function TabLoader() {
   );
 }
 
+// Read once at load (not in a state initialiser — React runs those twice in dev and the token is one-shot).
+const RESUME=resumeSession();
 export default function App() {
-  const [user,setUser]=useState(null); const [tab,setTab]=useState(()=>{ try{ const t=new URLSearchParams(window.location.search).get("tab"); return ["welcome","live","draft","results","lineups","stats","rules","achievements"].includes(t)?t:"welcome"; }catch{ return "welcome"; } });
+  const resume=RESUME;   // set when the Neon/Classic switch reloaded the page
+  const [user,setUser]=useState(()=>PLAYERS.find(p=>p.id===resume?.player)||null); const [tab,setTab]=useState(()=>{ if(resume?.tab) return resume.tab; try{ const t=new URLSearchParams(window.location.search).get("tab"); return ["welcome","live","draft","results","lineups","stats","rules","achievements"].includes(t)?t:"welcome"; }catch{ return "welcome"; } });
   const [installPrompt,setInstallPrompt]=useState(null);
   const [showInstall,setShowInstall]=useState(false);
   const [showWinnerModal,setShowWinnerModal]=useState(false);

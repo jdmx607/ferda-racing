@@ -5,13 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- ── PWA / App Identity ── -->
+    <script>
+      // Pick the look (neon default, or the saved "classic") before first paint — no flash.
+      try { document.documentElement.setAttribute("data-theme", localStorage.getItem("ferda-theme") === "classic" ? "classic" : "neon"); }
+      catch (e) { document.documentElement.setAttribute("data-theme", "neon"); }
+    </script>
     <title>FERDA Racing League</title>
     <meta name="description" content="Fantasy NASCAR scoring app — FERDA Racing League 2026" />
     <link rel="manifest" href="/manifest.json" />
 
     <!-- ── Theme Colors ── -->
-    <meta name="theme-color" content="#0F1115" />
-    <meta name="msapplication-navbutton-color" content="#0F1115" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="msapplication-navbutton-color" content="#000000" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <!-- ── Apple PWA Tags ── -->
@@ -38,11 +43,12 @@
       /* Prevent flash of unstyled content */
       html, body, #root {
         margin: 0; padding: 0;
-        background-color: #0F1115;
+        background-color: #000000;
         min-height: 100vh;
         -webkit-tap-highlight-color: transparent;
         -webkit-touch-callout: none;
       }
+      html[data-theme="classic"], html[data-theme="classic"] body, html[data-theme="classic"] #root { background-color: #0F1115; }
       /* Safe-area insets are handled per screen (see src/styles.css + App shell) */
     </style>
   </head>

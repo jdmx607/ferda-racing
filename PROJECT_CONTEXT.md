@@ -48,7 +48,7 @@ ferda-v3/
 │   ├── manifest.json    # PWA manifest
 │   ├── sw.js            # Service worker (cache-first static, network-first API)
 │   ├── favicon.png/ico
-│   └── icons/           # App icons 72px–512px (FERDA shield logo) + padded maskable 192/512
+│   └── icons/           # App icons 72px–512px (neon FRL helmet) + padded maskable 192/512
 ├── index.html           # PWA meta tags, SW registration, Google Fonts
 ├── vite.config.js
 ├── package.json         # "type":"module" required for Vercel ESM functions
@@ -352,7 +352,9 @@ public_key: "x5gm09HoetYBepHgk"
 ## 14. PWA (Progressive Web App)
 
 - **Manifest:** `public/manifest.json` — FERDA Racing, black theme, all icon sizes
-- **Icons:** FERDA shield logo, 9 sizes from 72px to 512px plus maskable 192/512, favicon 16/32/48. Source art: `design/app-icon-source.png`; regenerate with `python scripts/make-icons.py` (needs Pillow), then bump `CACHE_NAME` in `public/sw.js`
+- **Icons:** neon FRL helmet, 9 sizes from 72px to 512px plus maskable 192/512, favicon 16/32/48. Source art: `design/app-icon-source.jpg` (black art on black — the script keys transparency by brightness); regenerate with `python scripts/make-icons.py` (needs Pillow), then bump `CACHE_NAME` in `public/sw.js`
+- **Login / loading art:** neon FERDA Racing League car logo is the full-width login background (`.login::before`, blended with `screen` so its black disappears). Source `design/login-logo-source.jpg` → `python scripts/make-login-logo.py` → `src/assets/ferda-login-bg.jpg`
+- **App look (Neon default / Classic):** `<html data-theme="neon|classic">`. Neon palette #711c91 · #ea00d9 · #0abdc6 · #133e7c · #000 (purple/navy are fills/glows/borders only — too dark for text). CSS variables + the "NEON" block at the end of `src/styles.css`; the plain-hex constants (`C`, `PClr`, `STRIPES`) are swapped by `applyThemeMode()` in `src/theme.js`. Chosen per device (localStorage `ferda-theme`) via `ThemeSwitch` (login footer + Settings → App Look); switching reloads the page and `resumeSession()` brings you back logged in on the same tab. Flag/up-down/DNF colours and player signature colours are the same in both looks. Hard-coded hexes inside individual components (~130) are NOT themed yet — check them when adding screens
 - **Service worker:** `public/sw.js` — cache-first for assets, network-first for Firebase/API
 - **Install prompt:** Gold/red install banner captured via `beforeinstallprompt` event
 - **iOS:** `apple-mobile-web-app-capable` + `apple-touch-icon` for home screen install via Share → Add to Home Screen
