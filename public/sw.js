@@ -10,7 +10,7 @@
 //   • League data comes from Firestore's own offline cache (see src/firebase.js);
 //     Firebase / NASCAR / API calls are never served from this cache.
 
-const CACHE_NAME = 'ferda-racing-v8';   // bump to force clients onto a fresh shell
+const CACHE_NAME = 'ferda-racing-v9';   // bump to force clients onto a fresh shell
 const SHELL = [
   '/',
   '/index.html',

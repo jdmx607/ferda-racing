@@ -5,10 +5,12 @@
 
 The backdrop is black, so we key it out by brightness (soft ramp, colours un-premultiplied so
 glow edges have no dark halo). Then:
-  - 'any' icons:      transparent, logo ~94% of the tile
-  - 'maskable' icons: transparent, every visible pixel within 46% of the centre
-                      (Android masks to a circle; the launcher paints the backdrop)
-  - apple-touch-icon: opaque black (iOS fills transparency with black anyway)
+  - EVERY icon is opaque black. Transparent icons show up on a WHITE tile on many Android
+    launchers (adaptive icons fill transparency with white), and the look we want is black.
+  - 'any' icons:      logo ~88% of the tile
+  - 'maskable' icons: every visible pixel within 46% of the centre (Android masks to a circle)
+  - apple-touch-icon: logo ~86% of the tile
+  - favicons:         logo fills the tile
 Bump CACHE_NAME in public/sw.js afterwards.
 """
 from pathlib import Path
@@ -72,12 +74,12 @@ def tile(size, *, width_frac=None, reach_frac=None, opaque=False):
 
 
 for s in (72, 96, 128, 144, 152, 192, 384, 512):
-    tile(s, width_frac=0.94).save(ICONS / f"icon-{s}x{s}.png", optimize=True)
+    tile(s, width_frac=0.88, opaque=True).save(ICONS / f"icon-{s}x{s}.png", optimize=True)
 tile(180, width_frac=0.86, opaque=True).save(ICONS / "icon-180x180.png", optimize=True)
 for s in (192, 512):
-    tile(s, reach_frac=0.46).save(ICONS / f"icon-maskable-{s}x{s}.png", optimize=True)
+    tile(s, reach_frac=0.46, opaque=True).save(ICONS / f"icon-maskable-{s}x{s}.png", optimize=True)
 
-fav = [tile(s, width_frac=1.0) for s in (16, 32, 48)]
+fav = [tile(s, width_frac=1.0, opaque=True) for s in (16, 32, 48)]
 fav[1].save(ROOT / "public" / "favicon.png", optimize=True)
 fav[2].save(ROOT / "public" / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 print("bbox", bbox, "reach", round(reach), "- icons written to", ICONS)
